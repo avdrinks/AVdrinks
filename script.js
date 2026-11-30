@@ -5,7 +5,7 @@ let carrito = [];
 let tipoEntrega = null;
 let ubicacionLink = "";
 
-// Map de emojis sugeridos para la cabecera automática
+// Map de emojis sugeridos para las categorías del Excel
 const EMOJIS_CAT = {
     'lo mas vendido': '🔥',
     'promos': '⚡',
@@ -27,7 +27,21 @@ const EMOJIS_CAT = {
 };
 
 // =========================
-// CARGAR PRODUCTOS
+// NOTIFICACIÓN RÁPIDA (TOAST)
+// =========================
+function mostrarAviso(texto) {
+    const toast = document.getElementById("toast-aviso");
+    if (!toast) return alert(texto);
+    toast.innerText = texto;
+    toast.classList.add("visible");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+        toast.classList.remove("visible");
+    }, 2800);
+}
+
+// =========================
+// CARGAR PRODUCTOS DESDE GOOGLE SHEETS
 // =========================
 async function cargarProductos() {
     try {
@@ -45,73 +59,88 @@ async function cargarProductos() {
             }));
 
         renderProductosDinamico();
+        iniciarScrollSpy();
 
     } catch (error) {
         console.error("Error:", error);
-        alert("Error cargando el catálogo de AV Drinks");
+        const contenedor = document.getElementById("catalogo-bebidas");
+        if (contenedor) {
+            contenedor.innerHTML = `<div class="cargando-box"><p>No se pudo cargar el catálogo. Intentá recargar la página.</p></div>`;
+        }
     }
 }
 
 // =========================
-// RENDER DINÁMICO (AUTOMÁTICO DESDE EXCEL)
+// RENDER DINÁMICO (PÍLDORAS + SECCIONES ABIERTAS)
 // =========================
 function renderProductosDinamico() {
-    const contenedorAcordeon = document.querySelector('.acordeon-bebidas');
-    if (!contenedorAcordeon) return;
-    
-    contenedorAcordeon.innerHTML = ""; 
+    const contenedorCatalogo = document.getElementById("catalogo-bebidas");
+    const navCategorias = document.getElementById("nav-categorias");
+    if (!contenedorCatalogo || !navCategorias) return;
 
-    // Agrupamos los productos según la categoría que viene del Excel
+    contenedorCatalogo.innerHTML = "";
+    navCategorias.innerHTML = "";
+
     const grupos = {};
     productos.forEach(p => {
         if (!grupos[p.categoria]) grupos[p.categoria] = [];
         grupos[p.categoria].push(p);
     });
 
-    // Creamos la interfaz por cada categoría detectada
     Object.keys(grupos).forEach((cat, index) => {
         const catId = cat.replace(/\s+/g, '-');
         const emoji = EMOJIS_CAT[cat] || '🥂';
-        const estaAbierta = index === 0; // La primera categoría arranca abierta por defecto
+        const esDestacada = (cat === "lo mas vendido" || cat === "promos");
 
-        const itemCat = document.createElement("div");
-        itemCat.className = "categoria-item";
+        // 1. Crear píldora en barra superior
+        const pill = document.createElement("button");
+        pill.className = `cat-pill ${index === 0 ? 'activa' : ''}`;
+        pill.dataset.target = `sec-${catId}`;
+        pill.innerText = `${emoji} ${cat}`;
+        pill.onclick = () => {
+            const seccion = document.getElementById(`sec-${catId}`);
+            if (seccion) {
+                seccion.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        };
+        navCategorias.appendChild(pill);
 
-        itemCat.innerHTML = `
-            <div class="cabecera-cat" onclick="toggleCategoria('${catId}')">
-                <span>${emoji} ${cat.toUpperCase()}</span>
-                <span class="flecha" id="flecha-${catId}">${estaAbierta ? '▼' : '▶'}</span>
-            </div>
-            <div id="lista-${catId}" class="contenido-cat" style="display: ${estaAbierta ? 'grid' : 'none'};">
+        // 2. Crear sección del catálogo
+        const seccion = document.createElement("section");
+        seccion.id = `sec-${catId}`;
+        seccion.className = `categoria-seccion ${esDestacada ? 'seccion-destacada' : ''}`;
+
+        seccion.innerHTML = `
+            <div class="seccion-inner">
+                <div class="seccion-header">
+                    <h2 class="seccion-titulo">${emoji} ${cat.toUpperCase()}</h2>
+                    <span class="seccion-count">${grupos[cat].length} opciones</span>
+                </div>
+                <div id="lista-${catId}" class="contenido-cat"></div>
             </div>
         `;
 
-        contenedorAcordeon.appendChild(itemCat);
-
-        const listaContenedor = itemCat.querySelector(`#lista-${catId}`);
+        contenedorCatalogo.appendChild(seccion);
+        const listaContenedor = seccion.querySelector(`#lista-${catId}`);
 
         grupos[cat].forEach(prod => {
-            const div = document.createElement("div");
-            div.classList.add("tarjeta-producto");
-
-            // Destaca visualmente combos y más vendidos (fotos reales del local)
-            if (cat === "lo mas vendido" || cat === "promos") {
-                div.classList.add("tarjeta-destacada");
-            }
-
             const cantActual = carrito.filter(item => item.id === prod.id).length;
+            const div = document.createElement("div");
+            div.id = `card-${prod.id}`;
+            div.className = `tarjeta-producto ${esDestacada ? 'tarjeta-destacada' : ''} ${cantActual > 0 ? 'con-items' : ''}`;
 
             div.innerHTML = `
                 <div class="contenedor-imagen">
-                    <img src="${prod.img}" alt="${prod.nombre}" onerror="this.src='img/placeholder.png'">
+                    <img src="${prod.img}" alt="${prod.nombre}" loading="lazy" onerror="this.src='img/placeholder.png'">
                 </div>
-                <h3>${prod.nombre}</h3>
-                <p>$${prod.precio.toLocaleString('es-AR')}</p>
-
-                <div class="contador">
-                    <button onclick="event.stopPropagation(); restar(${prod.id})">-</button>
-                    <span id="cant-${prod.id}">${cantActual}</span>
-                    <button onclick="event.stopPropagation(); sumar(${prod.id})">+</button>
+                <div class="tarjeta-info">
+                    <h3>${prod.nombre}</h3>
+                </div>
+                <div class="tarjeta-footer">
+                    <span class="precio-tag">$${prod.precio.toLocaleString('es-AR')}</span>
+                    <div id="control-${prod.id}">
+                        ${generarHtmlControl(prod.id, cantActual)}
+                    </div>
                 </div>
             `;
             listaContenedor.appendChild(div);
@@ -119,27 +148,43 @@ function renderProductosDinamico() {
     });
 }
 
-// =========================
-// LÓGICA ACORDEÓN
-// =========================
-function toggleCategoria(cat) {
-    const lista = document.getElementById(`lista-${cat}`);
-    const flecha = document.getElementById(`flecha-${cat}`);
-    if (!lista) return;
-
-    const estaAbierto = lista.style.display === "grid";
-
-    document.querySelectorAll('.contenido-cat').forEach(el => el.style.display = "none");
-    document.querySelectorAll('.flecha').forEach(el => el.innerText = "▶");
-
-    if (!estaAbierto) {
-        lista.style.display = "grid";
-        if (flecha) flecha.innerText = "▼";
-        
-        setTimeout(() => {
-            lista.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 50);
+function generarHtmlControl(id, cantidad) {
+    if (cantidad === 0) {
+        return `<button class="btn-add-circle" onclick="sumar(${id})" aria-label="Agregar">+</button>`;
     }
+    return `
+        <div class="contador-pill">
+            <button onclick="restar(${id})" aria-label="Restar">−</button>
+            <span id="cant-${id}">${cantidad}</span>
+            <button onclick="sumar(${id})" aria-label="Sumar">+</button>
+        </div>
+    `;
+}
+
+// =========================
+// SCROLL SPY PARA PÍLDORAS
+// =========================
+function iniciarScrollSpy() {
+    const secciones = document.querySelectorAll(".categoria-seccion");
+    const pills = document.querySelectorAll(".cat-pill");
+    if (!secciones.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.id;
+                pills.forEach(p => {
+                    const activa = p.dataset.target === id;
+                    p.classList.toggle("activa", activa);
+                    if (activa) {
+                        p.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                    }
+                });
+            }
+        });
+    }, { rootMargin: "-120px 0px -65% 0px" });
+
+    secciones.forEach(sec => observer.observe(sec));
 }
 
 // =========================
@@ -161,18 +206,63 @@ function restar(id) {
     }
 }
 
-function actualizarInterfaz(id) {
-    const span = document.getElementById(`cant-${id}`);
-    const cantTotal = document.getElementById("contador-productos");
-    const totalBoton = document.getElementById("total-boton");
+function vaciarCarrito() {
+    const idsAfectados = [...new Set(carrito.map(p => p.id))];
+    carrito = [];
+    idsAfectados.forEach(id => actualizarInterfaz(id));
+    actualizarInterfaz(null);
+}
 
-    const cantidadProducto = carrito.filter(p => p.id === id).length;
+function actualizarInterfaz(id) {
+    if (id !== null) {
+        const cantidadProducto = carrito.filter(p => p.id === id).length;
+        const controlDiv = document.getElementById(`control-${id}`);
+        const card = document.getElementById(`card-${id}`);
+
+        if (controlDiv) controlDiv.innerHTML = generarHtmlControl(id, cantidadProducto);
+        if (card) card.classList.toggle("con-items", cantidadProducto > 0);
+    }
+
+    const cantTotal = document.getElementById("contador-productos");
+    const totalBarra = document.getElementById("total-barra");
+    const resumenBox = document.getElementById("resumen-pedido");
+    const listaResumen = document.getElementById("lista-resumen");
+
     const sumaTotal = carrito.reduce((acc, item) => acc + item.precio, 0);
-    
-    if (span) span.innerText = cantidadProducto;
+
     if (cantTotal) cantTotal.innerText = carrito.length;
-    if (totalBoton) {
-        totalBoton.innerText = sumaTotal > 0 ? `• $${sumaTotal.toLocaleString('es-AR')}` : "";
+    if (totalBarra) totalBarra.innerText = `$${sumaTotal.toLocaleString('es-AR')}`;
+
+    // Actualizar vista previa del pedido
+    if (resumenBox && listaResumen) {
+        if (carrito.length === 0) {
+            resumenBox.style.display = "none";
+            listaResumen.innerHTML = "";
+        } else {
+            resumenBox.style.display = "block";
+            const agrupado = {};
+            carrito.forEach(item => {
+                if (!agrupado[item.nombre]) {
+                    agrupado[item.nombre] = { cant: 0, subtotal: 0 };
+                }
+                agrupado[item.nombre].cant += 1;
+                agrupado[item.nombre].subtotal += item.precio;
+            });
+
+            listaResumen.innerHTML = Object.keys(agrupado).map(nombre => `
+                <div class="item-resumen">
+                    <span><strong>${agrupado[nombre].cant}x</strong> ${nombre}</span>
+                    <span>$${agrupado[nombre].subtotal.toLocaleString('es-AR')}</span>
+                </div>
+            `).join("");
+        }
+    }
+}
+
+function irAEntrega() {
+    const secEntrega = document.getElementById("seccion-entrega");
+    if (secEntrega) {
+        secEntrega.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 }
 
@@ -210,8 +300,8 @@ function usarUbicacion() {
         btnUbi.innerHTML = "📍 Ubicación Cargada ✔";
         btnUbi.classList.add("activo");
     }, () => {
-        btnUbi.innerHTML = "📍 Reintentar";
-        alert("No se pudo obtener ubicación. Escribila manualmente.");
+        btnUbi.innerHTML = "📍 Reintentar GPS";
+        mostrarAviso("No se pudo obtener ubicación. Escribila abajo.");
     });
 }
 
@@ -219,8 +309,21 @@ function usarUbicacion() {
 // WHATSAPP
 // =========================
 function enviarPedido() {
-    if (carrito.length === 0) return alert("¡Tu carrito está vacío!");
-    if (!tipoEntrega) return alert("Seleccioná un método de entrega.");
+    if (carrito.length === 0) {
+        mostrarAviso("🛒 Agregá al menos una bebida al carrito");
+        return;
+    }
+
+    if (!tipoEntrega) {
+        mostrarAviso("👇 Elegí si retirás en el local o es delivery");
+        irAEntrega();
+        const card = document.querySelector(".entrega-card");
+        if (card) {
+            card.classList.add("resaltar");
+            setTimeout(() => card.classList.remove("resaltar"), 1500);
+        }
+        return;
+    }
 
     let mensaje = "🚀 *NUEVO PEDIDO - AV DRINKS*%0A%0A";
     const resumen = {};
@@ -246,7 +349,10 @@ function enviarPedido() {
         } else if (direccion.trim() !== "") {
             mensaje += `🏠 *Dirección:* ${direccion}%0A`;
         } else {
-            return alert("Falta tu dirección o ubicación.");
+            mostrarAviso("📍 Falta tu dirección o ubicación GPS");
+            irAEntrega();
+            document.getElementById("direccion").focus();
+            return;
         }
     } else {
         mensaje += "🏠 *MODO:* Retiro en local%0A";
