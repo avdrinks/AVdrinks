@@ -13,7 +13,12 @@
     <header>
         <img src="img/logo-av.png" alt="A&V Drinks Logo" class="logo">
         <h1>AV DRINKS</h1>
-        <p class="tagline">Delivery de bebidas</p>
+        <p class="tagline">Almacén de bebidas & Delivery nocturno</p>
+
+        <div class="info-horarios">
+            <span>🏠 Lun–Jue: Retiro hasta 23:30</span>
+            <span>🚗 Vie–Sáb y Fer: Delivery hasta 04:00</span>
+        </div>
 
         <div class="enlaces-directos">
             <a href="https://wa.me/542634351883" target="_blank" class="btn-contacto btn-wa-directo">
@@ -49,7 +54,7 @@
 
         <div class="opciones">
             <button id="btn-retiro" class="opcion-btn" onclick="seleccionarEntrega('retiro')">🏠 Retiro</button>
-            <button id="btn-delivery" class="opcion-btn" onclick="seleccionarEntrega('delivery')">🚚 Delivery</button>
+            <button id="btn-delivery" class="opcion-btn" onclick="seleccionarEntrega('delivery')">🚗 Delivery</button>
         </div>
 
         <div id="campo-direccion" style="display:none;">
@@ -62,7 +67,7 @@
     </div>
 
     <button id="btn-whatsapp" onclick="enviarPedido()">
-        🚀 ENVIAR PEDIDO A WHATSAPP
+        🚀 ENVIAR PEDIDO A WHATSAPP <span id="total-boton"></span>
     </button>
 
     <script src="script.js"></script>
