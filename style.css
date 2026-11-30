@@ -1,11 +1,10 @@
 /* -----------------------------------------
-   AV DRINKS - ESTRUCTURA PREMIUM FINAL (4 CATS)
+   AV DRINKS - ESTRUCTURA VISUAL OPTIMIZADA
 -------------------------------------------- */
 
-/* TIPOGRAFÍA */
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap');
 
-/* RESET Y BLOQUEO DE SCROLL LATERAL */
+/* RESET CORREGIDO Y BLOQUEO DE SCROLL LATERAL */
 * {
     margin: 0;
     padding: 0;
@@ -17,13 +16,13 @@ html, body {
     width: 100%;
     overflow-x: hidden; 
     position: relative;
-    background-color: black;
+    background-color: #0A0A0A;
 }
 
 body {
     font-family: 'Rajdhani', sans-serif;
     color: white;
-    padding-bottom: 120px; /* Espacio limpio para el botón fijo */
+    padding-bottom: 110px;
 }
 
 /* FONDO FIJO */
@@ -33,27 +32,37 @@ body::before {
     inset: 0;
     background: url('img/fondo-bar.jpg') no-repeat center center;
     background-size: cover;
-    filter: brightness(0.2) blur(3px);
+    filter: brightness(0.18) blur(3px);
     z-index: -1;
+}
+
+/* CONTENEDOR PRINCIPAL CENTRADO PARA PANTALLAS GRANDES */
+header, .carrito-info, .acordeon-bebidas, .tipo-entrega {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* HEADER */
 header {
     text-align: center;
-    padding: 20px 10px 10px 10px;
+    padding: 24px 12px 10px 12px;
 }
 
 .logo {
-    width: 80px;
+    width: 85px;
     height: auto;
-    margin-bottom: 8px;
-    filter: drop-shadow(0 0 8px rgba(0, 234, 255, 0.6));
+    margin-bottom: 6px;
+    filter: drop-shadow(0 0 10px rgba(0, 234, 255, 0.6));
 }
 
 h1 {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 36px;
+    font-size: 40px;
+    letter-spacing: 1.5px;
     color: #00eaff;
+    line-height: 1;
 }
 
 .tagline {
@@ -61,44 +70,59 @@ h1 {
     text-transform: uppercase;
     letter-spacing: 2px;
     color: #00ffcc;
-    opacity: 0.9;
-    margin-bottom: 15px;
+    opacity: 0.95;
+    margin-top: 4px;
+    margin-bottom: 12px;
 }
 
-/* 📱 CONTENEDOR DE BOTONES EN EL HEADER */
+/* PÍLDORAS DE HORARIOS Y MODALIDAD */
+.info-horarios {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.info-horarios span {
+    background: rgba(0, 234, 255, 0.08);
+    border: 1px solid rgba(0, 234, 255, 0.25);
+    color: #e0f7fa;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+/* CONTENEDOR DE BOTONES EN EL HEADER */
 .enlaces-directos {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     gap: 12px;
-    margin: 20px auto 10px auto;
+    margin: 12px auto 8px auto;
     width: 95%;
-    max-width: 480px;
-    box-sizing: border-box;
+    max-width: 440px;
 }
 
-/* DISEÑO CÁPSULA IDÉNTICO A LA CAPTURA */
 .btn-contacto {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 12px;
-    border-radius: 50px; /* Redondeado cápsula */
+    padding: 9px 12px;
+    border-radius: 50px;
     text-decoration: none;
-    background-color: #000000; /* Fondo negro puro */
+    background-color: #0A0A0A;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-sizing: border-box;
 }
 
-/* TAMAÑO DE LOGOS VECTORIALES */
 .icono-svg {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     flex-shrink: 0;
     margin-right: 8px;
 }
 
-/* CAJA DE TEXTO EN DOS LÍNEAS */
 .texto-btn {
     display: flex;
     flex-direction: column;
@@ -123,71 +147,88 @@ h1 {
     text-transform: uppercase;
 }
 
-/* 🟢 NEÓN VERDE/CIAN (WHATSAPP) */
+/* NEÓN VERDE/CIAN (WHATSAPP) */
 .btn-wa-directo {
     color: #00ffcc;
-    border: 3px solid #00ffcc;
-    box-shadow: 0 0 15px rgba(0, 255, 204, 0.5), inset 0 0 6px rgba(0, 255, 204, 0.2);
+    border: 2px solid #00ffcc;
+    box-shadow: 0 0 12px rgba(0, 255, 204, 0.4), inset 0 0 6px rgba(0, 255, 204, 0.15);
 }
 
 .btn-wa-directo .icono-svg {
     filter: drop-shadow(0 0 3px #00ffcc);
 }
 
-/* 💗 NEÓN ROSA INTENSO (INSTAGRAM) */
+/* NEÓN ROSA INTENSO (INSTAGRAM) */
 .btn-ig-directo {
     color: #ff007f;
-    border: 3px solid #ff007f;
-    box-shadow: 0 0 15px rgba(255, 0, 127, 0.5), inset 0 0 6px rgba(255, 0, 127, 0.2);
+    border: 2px solid #ff007f;
+    box-shadow: 0 0 12px rgba(255, 0, 127, 0.4), inset 0 0 6px rgba(255, 0, 127, 0.15);
 }
 
 .btn-ig-directo .icono-svg {
     filter: drop-shadow(0 0 3px #ff007f);
 }
 
-/* EFECTO TOUCH EN CELULARES */
 .btn-contacto:active {
     transform: scale(0.95);
 }
 
-/* 🛒 CARRITO INFO */
+/* CARRITO INFO */
 .carrito-info {
     text-align: center;
-    padding: 10px;
+    padding: 8px;
     font-family: 'Rajdhani', sans-serif;
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 15px;
+    color: #d0d0d0;
 }
 
-/* 📋 DISEÑO DE ACORDEÓN (CATEGORÍAS) */
+/* DISEÑO DE ACORDEÓN (CATEGORÍAS) */
 .acordeon-bebidas {
-    padding: 10px;
+    padding: 10px 12px;
 }
 
 .categoria-item {
-    margin-bottom: 10px;
-    border: 1px solid rgba(0, 234, 255, 0.2);
-    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(0, 234, 255, 0.25);
+    border-radius: 14px;
     overflow: hidden;
-    background: rgba(20, 20, 20, 0.85);
+    background: rgba(15, 15, 18, 0.9);
 }
 
 .cabecera-cat {
-    padding: 15px 20px;
-    background: linear-gradient(90deg, #111, #222);
+    padding: 15px 18px;
+    background: linear-gradient(90deg, #0f0f12, #1a1a22);
     display: flex;
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 20px;
+    font-size: 21px;
+    letter-spacing: 1px;
     color: #00eaff;
 }
 
+/* GRILLA RESPONSIVE: 2 columnas en celu, 3 en tablet, 4 en PC */
 .contenido-cat {
     display: none;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     padding: 12px;
+}
+
+@media (min-width: 640px) {
+    .contenido-cat {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding: 16px;
+    }
+}
+
+@media (min-width: 900px) {
+    .contenido-cat {
+        grid-template-columns: repeat(4, 1fr);
+    }
 }
 
 .flecha {
@@ -196,24 +237,30 @@ h1 {
     color: #00ffcc;
 }
 
-/* 🖼️ TARJETA Y FIX DE IMAGEN */
+/* TARJETA DE PRODUCTO */
 .tarjeta-producto {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     text-align: center;
-    background: rgba(30, 30, 30, 0.4);
-    border-radius: 15px;
-    padding: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 14px;
+    padding: 12px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
+.tarjeta-producto:hover {
+    border-color: rgba(0, 234, 255, 0.4);
+}
+
+/* IMAGEN PRODUCTO INDIVIDUAL (Ideal para PNG/WebP recortado sin fondo) */
 .contenedor-imagen {
     width: 100%;
-    height: 110px; 
-    background: transparent; /* CORREGIDO: Eliminado marco blanco */
+    height: 140px;
+    background: transparent;
     border-radius: 10px;
-    padding: 0;              /* CORREGIDO: Eliminado padding */
+    padding: 0;
     margin-bottom: 10px;
     display: flex;
     align-items: center;
@@ -222,16 +269,34 @@ h1 {
 }
 
 .tarjeta-producto img {
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     display: block;
 }
 
+/* IMAGEN DESTACADA PARA COMBOS / LO MÁS VENDIDO (Fotos reales del local) */
+.tarjeta-destacada {
+    border-color: rgba(0, 255, 204, 0.25);
+    background: linear-gradient(180deg, rgba(0, 234, 255, 0.06) 0%, rgba(20, 20, 25, 0.6) 100%);
+}
+
+.tarjeta-destacada .contenedor-imagen {
+    height: 165px;
+    border-radius: 10px;
+}
+
+.tarjeta-destacada img {
+    object-fit: cover;
+    border-radius: 10px;
+}
+
 .tarjeta-producto h3 {
-    font-size: 14px;
-    min-height: 34px;
-    margin-bottom: 5px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    min-height: 36px;
+    margin-bottom: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -240,47 +305,65 @@ h1 {
 
 .tarjeta-producto p {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
+    font-size: 24px;
+    letter-spacing: 0.5px;
     color: #00ffcc;
     margin-bottom: 10px;
 }
 
-/* 💎 CONTADOR */
+/* CONTADOR */
 .contador {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
     padding: 4px;
 }
 
 .contador button {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 8px;
     border: none;
-    font-size: 22px;
+    font-size: 20px;
     background: linear-gradient(145deg, #00eaff, #008cff);
-    color: black;
+    color: #0A0A0A;
     font-weight: bold;
+    cursor: pointer;
+}
+
+.contador button:active {
+    transform: scale(0.92);
 }
 
 .contador span {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 18px;
+    font-size: 20px;
+    min-width: 24px;
 }
 
-/* 🚚 ENTREGA Y GLOWS */
+/* ENTREGA Y GLOWS */
 .tipo-entrega {
     padding: 20px 12px;
     text-align: center;
 }
 
+.tipo-entrega h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: #00eaff;
+}
+
 .opciones {
     display: flex;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 10px;
+    margin-top: 12px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .opcion-btn {
@@ -289,63 +372,79 @@ h1 {
     background: #111;
     border: 1px solid #00eaff;
     color: white;
-    border-radius: 10px;
+    border-radius: 12px;
     font-family: 'Rajdhani', sans-serif;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .opcion-btn.activo {
     background: linear-gradient(45deg, #00eaff, #00ffcc) !important;
-    color: black !important;
-    box-shadow: 0 0 20px rgba(0, 234, 255, 0.8);
+    color: #0A0A0A !important;
+    box-shadow: 0 0 20px rgba(0, 234, 255, 0.6);
     border: none;
+}
+
+#campo-direccion {
+    max-width: 500px;
+    margin: 0 auto;
 }
 
 .btn-ubicacion {
     width: 100%;
     padding: 12px;
-    margin-top: 10px;
-    background: #222;
+    margin-top: 12px;
+    background: #1a1a1a;
     border: 1px solid #25d366;
     color: white;
-    border-radius: 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .btn-ubicacion.activo {
     background: #25d366 !important;
     box-shadow: 0 0 15px rgba(37, 211, 102, 0.6);
+    color: #0A0A0A;
+    font-weight: 700;
 }
 
 .separador-o {
-    margin: 15px 0;
+    margin: 12px 0;
     color: #888;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 #direccion {
     width: 100%;
     padding: 12px;
-    margin-top: 10px;
     background: #111;
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: white;
-    border-radius: 8px;
+    border-radius: 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
 }
 
-/* 🚀 BOTÓN WHATSAPP FIJO */
+/* BOTÓN WHATSAPP FIJO CENTRADO */
 #btn-whatsapp {
     position: fixed;
-    bottom: 20px;
-    left: 5%;
-    width: 90%;
-    padding: 18px;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    max-width: 500px;
+    padding: 16px;
     background: linear-gradient(45deg, #00eaff, #00ffcc);
-    color: black;
+    color: #0A0A0A;
     border: none;
     border-radius: 50px;
-    font-size: 18px;
-    font-weight: 900;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
     text-transform: uppercase;
-    box-shadow: 0 0 20px rgba(0, 234, 255, 0.5);
+    box-shadow: 0 4px 25px rgba(0, 234, 255, 0.5);
     z-index: 9999;
+    cursor: pointer;
 }
