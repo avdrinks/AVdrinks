@@ -4,6 +4,7 @@ let productos = [];
 let carrito = [];
 let tipoEntrega = null;
 let ubicacionLink = "";
+const saborSeleccionadoPorId = {};
 
 // Map de emojis sugeridos para las categorías del Excel
 const EMOJIS_CAT = {
@@ -49,14 +50,28 @@ async function cargarProductos() {
         const data = await res.json();
 
         productos = data
-            .filter(p => p.activo === true || p.activo === "TRUE")
-            .map(p => ({
-                id: Number(p.id),
-                nombre: p.nombre,
-                precio: Number(p.precio),
-                img: p.img,
-                categoria: p.categoria ? p.categoria.toLowerCase().trim() : "unidades"
-            }));
+            .filter(p => (p.activo === true || String(p.activo).toUpperCase() === "TRUE") && String(p.nombre || '').trim() !== '')
+            .map(p => {
+                const tieneStockCol = p.stock !== undefined && p.stock !== '';
+                const stockNum = tieneStockCol ? Number(p.stock) : null;
+                const saboresArr = String(p.sabores || '')
+                    .split(',')
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                const idNum = Number(p.id);
+                if (saboresArr.length > 0 && !saborSeleccionadoPorId[idNum]) {
+                    saborSeleccionadoPorId[idNum] = saboresArr[0];
+                }
+                return {
+                    id: idNum,
+                    nombre: String(p.nombre || '').trim(),
+                    precio: Number(p.precio) || 0,
+                    img: String(p.img || '').trim() || 'img/placeholder.png',
+                    categoria: p.categoria ? String(p.categoria).toLowerCase().trim() : "unidades",
+                    stock: stockNum,
+                    sabores: saboresArr
+                };
+            });
 
         renderProductosDinamico();
         iniciarScrollSpy();
@@ -67,6 +82,16 @@ async function cargarProductos() {
         if (contenedor) {
             contenedor.innerHTML = `<div class="cargando-box"><p>No se pudo cargar el catálogo. Intentá recargar la página.</p></div>`;
         }
+    }
+}
+
+function seleccionarSabor(id, sabor) {
+    saborSeleccionadoPorId[id] = sabor;
+    const container = document.getElementById(`sabores-${id}`);
+    if (container) {
+        container.querySelectorAll('.sabor-chip').forEach(btn => {
+            btn.classList.toggle('activo', btn.dataset.sabor === sabor);
+        });
     }
 }
 
@@ -124,22 +149,35 @@ function renderProductosDinamico() {
         const listaContenedor = seccion.querySelector(`#lista-${catId}`);
 
         grupos[cat].forEach(prod => {
+            const sinStock = (prod.stock !== null && prod.stock <= 0);
             const cantActual = carrito.filter(item => item.id === prod.id).length;
             const div = document.createElement("div");
             div.id = `card-${prod.id}`;
-            div.className = `tarjeta-producto ${esDestacada ? 'tarjeta-destacada' : ''} ${cantActual > 0 ? 'con-items' : ''}`;
+            div.className = `tarjeta-producto ${esDestacada ? 'tarjeta-destacada' : ''} ${cantActual > 0 ? 'con-items' : ''} ${sinStock ? 'sin-stock' : ''}`;
+
+            const saboresHtml = (prod.sabores.length > 0 && !sinStock)
+                ? `<div class="sabores-wrap" id="sabores-${prod.id}">
+                    ${prod.sabores.map(s => {
+                        const safeS = s.replace(/'/g, "\\'");
+                        const active = (saborSeleccionadoPorId[prod.id] === s) ? 'activo' : '';
+                        return `<button type="button" class="sabor-chip ${active}" data-sabor="${s.replace(/"/g, '&quot;')}" onclick="seleccionarSabor(${prod.id}, '${safeS}')">${s}</button>`;
+                    }).join('')}
+                   </div>`
+                : '';
 
             div.innerHTML = `
                 <div class="contenedor-imagen">
+                    ${sinStock ? '<span class="badge-sin-stock">SIN STOCK</span>' : ''}
                     <img src="${prod.img}" alt="${prod.nombre}" loading="lazy" onerror="this.src='img/placeholder.png'">
                 </div>
                 <div class="tarjeta-info">
                     <h3>${prod.nombre}</h3>
+                    ${saboresHtml}
                 </div>
                 <div class="tarjeta-footer">
                     <span class="precio-tag">$${prod.precio.toLocaleString('es-AR')}</span>
                     <div id="control-${prod.id}">
-                        ${generarHtmlControl(prod.id, cantActual)}
+                        ${sinStock ? '<span class="txt-agotado">Agotado</span>' : generarHtmlControl(prod.id, cantActual)}
                     </div>
                 </div>
             `;
@@ -188,14 +226,19 @@ function iniciarScrollSpy() {
 }
 
 // =========================
-// CARRITO
+// CARRITO (CON SABOR ELEGIDO)
 // =========================
 function sumar(id) {
     const prod = productos.find(p => p.id === id);
-    if (prod) {
-        carrito.push(prod);
-        actualizarInterfaz(id);
+    if (!prod) return;
+    if (prod.stock !== null && prod.stock <= 0) {
+        mostrarAviso("Este producto está sin stock");
+        return;
     }
+    const saborElegido = (prod.sabores && prod.sabores.length > 0) ? (saborSeleccionadoPorId[id] || prod.sabores[0]) : '';
+    const nombreFinal = saborElegido ? `${prod.nombre} (${saborElegido})` : prod.nombre;
+    carrito.push({ id: prod.id, nombre: nombreFinal, precio: prod.precio });
+    actualizarInterfaz(id);
 }
 
 function restar(id) {
@@ -233,7 +276,6 @@ function actualizarInterfaz(id) {
     if (cantTotal) cantTotal.innerText = carrito.length;
     if (totalBarra) totalBarra.innerText = `$${sumaTotal.toLocaleString('es-AR')}`;
 
-    // Actualizar vista previa del pedido
     if (resumenBox && listaResumen) {
         if (carrito.length === 0) {
             resumenBox.style.display = "none";
@@ -296,7 +338,7 @@ function usarUbicacion() {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         ubicacionLink = `https://www.google.com/maps?q=${lat},${lon}`;
-        
+
         btnUbi.innerHTML = "📍 Ubicación Cargada ✔";
         btnUbi.classList.add("activo");
     }, () => {
