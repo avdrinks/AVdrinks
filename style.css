@@ -1,3 +1,8 @@
+
+
+
+CSS icon
+style
 /* -----------------------------------------
    AV DRINKS - DISEÑO URBANO NEÓN MODERNO
 -------------------------------------------- */
@@ -772,4 +777,61 @@ h1 {
 .toast-aviso.visible {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+}
+
+/* =========================
+   SABORES DISPONIBLES Y SIN STOCK
+========================= */
+.sabores-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+}
+
+.sabor-chip {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.2;
+}
+
+.sabor-chip.activo {
+    background: linear-gradient(90deg, var(--cyan), var(--mint));
+    color: #0A0A0A;
+    border-color: transparent;
+    box-shadow: 0 0 8px rgba(0, 234, 255, 0.35);
+}
+
+.tarjeta-producto.sin-stock {
+    opacity: 0.55;
+    border-color: rgba(255, 0, 127, 0.35);
+}
+
+.badge-sin-stock {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(255, 0, 127, 0.9);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    z-index: 2;
+}
+
+.txt-agotado {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pink);
+    text-transform: uppercase;
 }
